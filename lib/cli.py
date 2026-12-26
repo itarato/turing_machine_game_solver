@@ -132,6 +132,16 @@ class Cli:
         print(f"Eliminations left: {len(solver.available)}")
         print(solver.available)
 
+    def print_rules(self):
+        for i in self.problem.rules:
+            if i not in RULES:
+                print(f"Rule {i} is not yet added")
+                exit()
+
+            print(RULES[i].title())
+
+        print("═══════════════")
+
     def print_evaluated_rules(self):
         if len(self.evaluated_rules) == 0:
             return
@@ -181,6 +191,7 @@ class Cli:
     def refresh_screen(self):
         clear_screen()
         self.problem.print_header()
+        self.print_rules()
         self.print_number()
         if self.eliminator_on:
             self.solver.draw_elimination_table()

@@ -2,6 +2,36 @@ from __future__ import annotations
 
 from lib.common import *
 from lib.solver import *
+import sys
+
+INVALID_STATE = "INVALID-STATE"
+
+
+def eliminator_lambda(rule: Rule, n: int, secret: int, guess: int):
+    secret_result: int = rule.computation(secret)
+    guess_result: int = rule.computation(guess)
+    current_result: int = rule.computation(n)
+
+    if secret_result == guess_result:
+        return current_result != secret_result
+    else:
+        return guess_result == current_result or current_result == INVALID_STATE
+
+
+def eliminate(
+    available: list[int], rule: Rule, secret: int, guess: int, fn: Callable[[int], bool]
+):
+    for i in range(len(available) - 1, -1, -1):
+        # print(
+        #     "Eliminate? "
+        #     + str(available[i])
+        #     + " -> "
+        #     + str(fn(rule, available[i], secret, guess)),
+        #     file=sys.stderr,
+        # )
+
+        if fn(rule, available[i], secret, guess):
+            available.pop(i)
 
 
 class Rule:
@@ -26,7 +56,10 @@ class Rule:
         result_match = secret_result == guess_result
         eliminate(
             solver.available,
-            lambda n: (self.computation(n) == guess_result) ^ result_match,
+            self,
+            solver.secret,
+            guess,
+            eliminator_lambda,
         )
         return result_match
 
@@ -122,7 +155,7 @@ class DigitOrdering(Rule):
         return f"Digit ordering: {digit_name(self.digit_lhs)} < = > {digit_name(self.digit_rhs)}"
 
 
-# Cards 14 to 15
+# Cards 14
 # The Verifier verifies that the number of a particular colour
 # (that they know) is smaller than all the other numbers.
 class SmallestDigit(Rule):
@@ -135,13 +168,13 @@ class SmallestDigit(Rule):
         elif digilist[2] < digilist[1] and digilist[2] < digilist[0]:
             return 2
         else:
-            return -1
+            return INVALID_STATE
 
     def title(self):
         return f"Smallest digit: _ < _ and _"
 
 
-# Cards 14 to 15
+# Cards 15
 # The Verifier verifies that the number of a particular colour
 # (that they know) is smaller than all the other numbers.
 class GreatestDigit(Rule):
@@ -154,7 +187,7 @@ class GreatestDigit(Rule):
         elif digilist[2] > digilist[1] and digilist[2] > digilist[0]:
             return 2
         else:
-            return -1
+            return INVALID_STATE
 
     def title(self):
         return f"Greatest digit: _ > _ and _"

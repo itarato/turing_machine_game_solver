@@ -88,12 +88,6 @@ def comp(lhs: int, rhs: int) -> int:
         raise RuntimeError
 
 
-def eliminate(available: list[int], fn: Callable[[int], bool]):
-    for i in range(len(available) - 1, -1, -1):
-        if fn(available[i]):
-            available.pop(i)
-
-
 def digit_list(n: int) -> list[int]:
     return [
         digit_value(n, DIGIT_PURPLE),
